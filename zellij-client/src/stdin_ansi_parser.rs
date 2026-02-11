@@ -65,8 +65,10 @@ impl StdinAnsiParser {
         // <ESC>]11;?<ESC>\ => get background color
         // <ESC>]10;?<ESC>\ => get foreground color
         // <ESC>[?2026$p => get synchronised output mode
+        // <ESC>[?996n => query color scheme preference (dark/light mode)
+        // <ESC>[?2031h => enable unsolicited DSR on color palette changes
         let mut query_string = String::from(
-            "\u{1b}[14t\u{1b}[16t\u{1b}]11;?\u{1b}\u{5c}\u{1b}]10;?\u{1b}\u{5c}\u{1b}[?2026$p",
+            "\u{1b}[14t\u{1b}[16t\u{1b}]11;?\u{1b}\u{5c}\u{1b}]10;?\u{1b}\u{5c}\u{1b}[?2026$p\u{1b}[?996n\u{1b}[?2031h",
         );
 
         // query colors
@@ -168,6 +170,16 @@ impl StdinAnsiParser {
                 self.pending_events.push(ansi_sequence);
                 self.raw_buffer.clear();
             }
+        } else if byte == b'n' {
+            self.raw_buffer.push(byte);
+            if let Some(ansi_sequence) =
+                AnsiStdinInstruction::color_scheme_from_bytes(&self.raw_buffer)
+            {
+                self.pending_events.push(ansi_sequence);
+                self.raw_buffer.clear();
+            } else {
+                self.raw_buffer.clear();
+            }
         } else {
             self.raw_buffer.push(byte);
         }
@@ -181,6 +193,9 @@ pub enum AnsiStdinInstruction {
     ForegroundColor(String),
     ColorRegisters(Vec<(usize, String)>),
     SynchronizedOutput(Option<SyncOutput>),
+    /// Color scheme preference from terminal (1 = dark, 2 = light)
+    /// Based on Contour terminal's CSI ?997;n DSR response
+    ColorScheme(u8),
 }
 
 impl AnsiStdinInstruction {
@@ -276,6 +291,26 @@ impl AnsiStdinInstruction {
                     SyncOutput::CSI,
                 ))),
                 0 | 4 => Some(AnsiStdinInstruction::SynchronizedOutput(None)),
+                _ => None,
+            }
+        } else {
+            None
+        }
+    }
+
+    /// Parse color scheme (dark/light mode) from terminal DSR response
+    /// Based on Contour terminal's CSI ?997;n sequence
+    /// - CSI ?997;1n = dark mode
+    /// - CSI ?997;2n = light mode
+    pub fn color_scheme_from_bytes(bytes: &[u8]) -> Option<Self> {
+        lazy_static! {
+            static ref RE: Regex = Regex::new(r"^\u{1b}\[\?997;([1|2])n$").unwrap();
+        }
+        let key_string = String::from_utf8_lossy(bytes);
+        if let Some(captures) = RE.captures_iter(&key_string).next() {
+            match captures[1].parse::<u8>().ok()? {
+                1 => Some(AnsiStdinInstruction::ColorScheme(1)), // dark
+                2 => Some(AnsiStdinInstruction::ColorScheme(2)), // light
                 _ => None,
             }
         } else {

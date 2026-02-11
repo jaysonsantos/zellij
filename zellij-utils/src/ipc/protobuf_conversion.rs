@@ -2,15 +2,15 @@ use crate::{
     client_server_contract::client_server_contract::{
         client_to_server_msg, server_to_client_msg, ActionMsg, AttachClientMsg,
         AttachWatcherClientMsg, BackgroundColorMsg, CliPipeOutputMsg, ClientExitedMsg,
-        ClientToServerMsg as ProtoClientToServerMsg, ColorRegistersMsg, ConfigFileUpdatedMsg,
-        ConnStatusMsg, ConnectedMsg, DetachSessionMsg, ExitMsg, ExitReason as ProtoExitReason,
-        FailedToStartWebServerMsg, FirstClientConnectedMsg, ForegroundColorMsg,
-        InputMode as ProtoInputMode, KeyMsg, KillSessionMsg, LayoutMetadata as ProtoLayoutMetadata,
-        LogErrorMsg, LogMsg, PaneMetadata as ProtoPaneMetadata, QueryTerminalSizeMsg,
-        RenamedSessionMsg, RenderMsg, ServerToClientMsg as ProtoServerToClientMsg,
-        StartWebServerMsg, SwitchSessionMsg, TabMetadata as ProtoTabMetadata,
-        TerminalPixelDimensionsMsg, TerminalResizeMsg, UnblockCliPipeInputMsg,
-        UnblockInputThreadMsg, WebServerStartedMsg,
+        ClientToServerMsg as ProtoClientToServerMsg, ColorRegistersMsg, ColorSchemeMsg,
+        ConfigFileUpdatedMsg, ConnStatusMsg, ConnectedMsg, DetachSessionMsg, ExitMsg,
+        ExitReason as ProtoExitReason, FailedToStartWebServerMsg, FirstClientConnectedMsg,
+        ForegroundColorMsg, InputMode as ProtoInputMode, KeyMsg, KillSessionMsg,
+        LayoutMetadata as ProtoLayoutMetadata, LogErrorMsg, LogMsg, PaneMetadata as ProtoPaneMetadata,
+        QueryTerminalSizeMsg, RenamedSessionMsg, RenderMsg,
+        ServerToClientMsg as ProtoServerToClientMsg, StartWebServerMsg, SwitchSessionMsg,
+        TabMetadata as ProtoTabMetadata, TerminalPixelDimensionsMsg, TerminalResizeMsg,
+        UnblockCliPipeInputMsg, UnblockInputThreadMsg, WebServerStartedMsg,
     },
     data::InputMode,
     errors::prelude::*,
@@ -112,6 +112,11 @@ impl From<ClientToServerMsg> for ProtoClientToServerMsg {
             ClientToServerMsg::FailedToStartWebServer { error } => {
                 client_to_server_msg::Message::FailedToStartWebServer(FailedToStartWebServerMsg {
                     error,
+                })
+            },
+            ClientToServerMsg::ColorScheme { scheme } => {
+                client_to_server_msg::Message::ColorScheme(ColorSchemeMsg {
+                    scheme: scheme as u32,
                 })
             },
         };
@@ -226,6 +231,11 @@ impl TryFrom<ProtoClientToServerMsg> for ClientToServerMsg {
             Some(client_to_server_msg::Message::FailedToStartWebServer(failed)) => {
                 Ok(ClientToServerMsg::FailedToStartWebServer {
                     error: failed.error,
+                })
+            },
+            Some(client_to_server_msg::Message::ColorScheme(color_scheme)) => {
+                Ok(ClientToServerMsg::ColorScheme {
+                    scheme: color_scheme.scheme as u8,
                 })
             },
             None => Err(anyhow!("Empty ClientToServerMsg message")),

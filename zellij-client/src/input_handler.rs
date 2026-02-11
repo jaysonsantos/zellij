@@ -306,6 +306,11 @@ impl InputHandler {
                     .send(ClientInstruction::SetSynchronizedOutput(enabled))
                     .unwrap();
             },
+            AnsiStdinInstruction::ColorScheme(scheme) => {
+                // scheme: 1 = dark mode, 2 = light mode
+                self.os_input
+                    .send_to_server(ClientToServerMsg::ColorScheme { scheme });
+            },
         }
     }
     fn handle_mouse_event(&mut self, mouse_event: &MouseEvent) {

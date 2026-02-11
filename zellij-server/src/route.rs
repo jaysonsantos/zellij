@@ -2055,6 +2055,16 @@ pub(crate) fn route_thread_main(
                             )
                             .with_context(err_context)?;
                         },
+                        ClientToServerMsg::ColorScheme { scheme } => {
+                            // scheme: 1 = dark mode, 2 = light mode
+                            send_to_screen_or_retry_queue!(
+                                senders,
+                                ScreenInstruction::TerminalColorScheme(scheme),
+                                instruction,
+                                retry_queue
+                            )
+                            .with_context(err_context)?;
+                        },
                         ClientToServerMsg::FirstClientConnected {
                             cli_assets,
                             is_web_client,

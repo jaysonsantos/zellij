@@ -21,6 +21,7 @@ message ClientToServerMsg {
     WebServerStartedMsg web_server_started = 14;
     FailedToStartWebServerMsg failed_to_start_web_server = 15;
     AttachWatcherClientMsg attach_watcher_client = 16;
+    ColorSchemeMsg color_scheme = 17;
   }
 }
 
@@ -63,6 +64,10 @@ message AttachClientMsg {
 message AttachWatcherClientMsg {
   Size terminal_size = 1;
   bool is_web_client = 2;
+}
+
+message ColorSchemeMsg {
+  uint32 scheme = 1; // 1 = dark, 2 = light
 }
 
 message ActionMsg {

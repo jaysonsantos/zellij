@@ -48,6 +48,18 @@ pub struct Options {
     /// Set the default theme
     #[clap(long, value_parser)]
     pub theme: Option<String>,
+    /// Set the default theme for light mode
+    #[clap(long, value_parser)]
+    #[serde(default)]
+    pub light_theme: Option<String>,
+    /// Set the default theme for dark mode
+    #[clap(long, value_parser)]
+    #[serde(default)]
+    pub dark_theme: Option<String>,
+    /// Automatically switch theme based on terminal color scheme
+    #[clap(long, value_parser)]
+    #[serde(default)]
+    pub auto_theme_switch: Option<bool>,
     /// Set the default mode
     #[clap(long, arg_enum, hide_possible_values = true, value_parser)]
     pub default_mode: Option<InputMode>,
@@ -293,6 +305,9 @@ impl Options {
         let layout_dir = other.layout_dir.or_else(|| self.layout_dir.clone());
         let theme_dir = other.theme_dir.or_else(|| self.theme_dir.clone());
         let theme = other.theme.or_else(|| self.theme.clone());
+        let light_theme = other.light_theme.or_else(|| self.light_theme.clone());
+        let dark_theme = other.dark_theme.or_else(|| self.dark_theme.clone());
+        let auto_theme_switch = other.auto_theme_switch.or(self.auto_theme_switch);
         let on_force_close = other.on_force_close.or(self.on_force_close);
         let scroll_buffer_size = other.scroll_buffer_size.or(self.scroll_buffer_size);
         let copy_command = other.copy_command.or_else(|| self.copy_command.clone());
@@ -344,6 +359,9 @@ impl Options {
         Options {
             simplified_ui,
             theme,
+            light_theme,
+            dark_theme,
+            auto_theme_switch,
             default_mode,
             default_shell,
             default_cwd,
@@ -418,6 +436,9 @@ impl Options {
         let layout_dir = other.layout_dir.or_else(|| self.layout_dir.clone());
         let theme_dir = other.theme_dir.or_else(|| self.theme_dir.clone());
         let theme = other.theme.or_else(|| self.theme.clone());
+        let light_theme = other.light_theme.or_else(|| self.light_theme.clone());
+        let dark_theme = other.dark_theme.or_else(|| self.dark_theme.clone());
+        let auto_theme_switch = other.auto_theme_switch.or(self.auto_theme_switch);
         let on_force_close = other.on_force_close.or(self.on_force_close);
         let scroll_buffer_size = other.scroll_buffer_size.or(self.scroll_buffer_size);
         let copy_command = other.copy_command.or_else(|| self.copy_command.clone());
@@ -465,6 +486,9 @@ impl Options {
         Options {
             simplified_ui,
             theme,
+            light_theme,
+            dark_theme,
+            auto_theme_switch,
             default_mode,
             default_shell,
             default_cwd,

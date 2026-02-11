@@ -302,6 +302,7 @@ pub enum ScreenContext {
     TerminalBackgroundColor,
     TerminalForegroundColor,
     TerminalColorRegisters,
+    TerminalColorScheme,
     ChangeMode,
     ChangeModeForAllClients,
     LeftClick,

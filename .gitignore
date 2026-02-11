@@ -5,3 +5,9 @@ target/
 .idea
 .DS_Store
 /assets/man/zellij.1
+
+# Gas Town (added by gt)
+.runtime/
+.claude/
+.beads/
+.logs/

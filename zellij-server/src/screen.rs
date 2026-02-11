@@ -394,6 +394,9 @@ pub enum ScreenInstruction {
     TerminalBackgroundColor(String),
     TerminalForegroundColor(String),
     TerminalColorRegisters(Vec<(usize, String)>),
+    /// Terminal color scheme (1 = dark mode, 2 = light mode)
+    /// Based on Contour terminal's CSI ?997;n DSR response
+    TerminalColorScheme(u8),
     ChangeMode(ModeInfo, ClientId, Option<NotificationEnd>),
     ChangeModeForAllClients(ModeInfo, Option<NotificationEnd>),
     MouseEvent(MouseEvent, ClientId, Option<NotificationEnd>),
@@ -740,6 +743,7 @@ impl From<&ScreenInstruction> for ScreenContext {
                 ScreenContext::TerminalForegroundColor
             },
             ScreenInstruction::TerminalColorRegisters(..) => ScreenContext::TerminalColorRegisters,
+            ScreenInstruction::TerminalColorScheme(..) => ScreenContext::TerminalColorScheme,
             ScreenInstruction::ChangeMode(..) => ScreenContext::ChangeMode,
             ScreenInstruction::ChangeModeForAllClients(..) => {
                 ScreenContext::ChangeModeForAllClients
@@ -1637,6 +1641,13 @@ impl Screen {
         for (color_register, color_sequence) in color_registers {
             terminal_emulator_color_codes.insert(color_register, color_sequence);
         }
+    }
+
+    pub fn update_terminal_color_scheme(&mut self, scheme: u8) {
+        // scheme: 1 = dark mode, 2 = light mode
+        // Store the detected color scheme for potential use in theme switching
+        log::debug!("Terminal color scheme detected: {}", scheme);
+        // TODO: Implement automatic theme switching based on light_theme and dark_theme options
     }
 
     pub fn render(&mut self, plugin_render_assets: Option<Vec<PluginRenderAsset>>) -> Result<()> {
@@ -5363,6 +5374,10 @@ pub(crate) fn screen_thread_main(
             },
             ScreenInstruction::TerminalColorRegisters(color_registers) => {
                 screen.update_terminal_color_registers(color_registers);
+            },
+            ScreenInstruction::TerminalColorScheme(scheme) => {
+                // scheme: 1 = dark mode, 2 = light mode
+                screen.update_terminal_color_scheme(scheme);
             },
             ScreenInstruction::ChangeMode(
                 mode_info,

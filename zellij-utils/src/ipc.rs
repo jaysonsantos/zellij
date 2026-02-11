@@ -138,6 +138,11 @@ pub enum ClientToServerMsg {
     FailedToStartWebServer {
         error: String,
     },
+    /// Color scheme preference from terminal (1 = dark, 2 = light)
+    /// Based on Contour terminal's CSI ?997;n DSR response
+    ColorScheme {
+        scheme: u8,
+    },
 }
 
 // Types of messages sent from the server to the client
